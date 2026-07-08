@@ -1,0 +1,32 @@
+at first, we wanna look into the function named 'entry', i guess, this is the main one.
+in there we see this thing:   FUN_100000860((char *)asStack_70,
+                "2145-5671-7381-2775-4371-2628-2080-4753-4753-6105-4371-4095-4753-6105-4371-2080-7503-4753-2850-3081-4753-2850-5778-5671-7750-5671-4371-4186-7021-2080-4095"
+               );
+this is our password, but a bit complicated.
+
+secondly, we might wanna se this thing: local_b2 = local_b1 ^ 0xf;
+here we see that every, let me call it 'x', every x is xor-ed with 0xf, which is 15
+
+thirdly, we see this thing: *local_d8 = (*local_d8 * (*local_d8 + 1)) / 2;
+its a basic equation: x * (x+1) / 2
+and from here we will get out x, and then xor it with 0xf, which is 15, to get our password
+
+(*local_d8 * (*local_d8 + 1)) / 2 this thing, which is x * (x+1) / 2, is equal to every number that was in the string, so, we make a small code in python to get the x, then xor it with 0xf and then get our password:
+
+```
+from pwn import *
+numbers = [2145, 5671, 7381, 2775, 4371, 2628, 2080, 4753, 4753, 6105, 4371, 4095, 4753, 6105, 4371, 2080, 7503, 4753, 2850, 3081, 4753, 2850, 5778, 5671, 7750, 5671, 4371, 4186, 7021, 2080, 4095]
+for n in numbers:
+    for i in range(n + 1):
+        if (i * (i + 1)) // 2 == n:
+            password = xor(i, 0x0f)
+            full_password = password.decode("utf-8")
+            print(full_password, end="")
+            break
+```
+
+and, the output will be NevERGOnnaRUnaROunDAnDdeseRTyOU, which would be our password
+
+[:)]  %  ./rollandroll
+hold on where da password at?: NevERGOnnaRUnaROunDAnDdeseRTyOU
+yayy that's the right one!
